@@ -1,0 +1,64 @@
+{
+  "tests": [
+    {
+      "id": "enabled-table-contracts",
+      "check": "table_contracts",
+      "config": "metadata/table_config.json",
+      "metadata_config": "pipeline_config.json",
+      "required_fields": [
+        "source_name",
+        "source_type",
+        "source_path",
+        "bronze_table",
+        "silver_table",
+        "primary_key",
+        "partition_columns",
+        "schema",
+        "dq_rules"
+      ]
+    },
+    {
+      "id": "unique-dq-rule-ids",
+      "check": "unique_values",
+      "config": "metadata/dq_rules.json",
+      "list_key": "dq_rules",
+      "key": "rule_id"
+    },
+    {
+      "id": "dq-rules-reference-valid-columns",
+      "check": "dq_rule_columns",
+      "table_config": "metadata/table_config.json",
+      "dq_config": "metadata/dq_rules.json"
+    },
+    {
+      "id": "silver-source-links",
+      "check": "transformation_links",
+      "layer": "silver",
+      "table_config": "metadata/table_config.json",
+      "transformation_config": "metadata/transformation_config.json",
+      "table_field": "bronze_table",
+      "source_field": "source_table"
+    },
+    {
+      "id": "gold-source-links",
+      "check": "transformation_links",
+      "layer": "gold",
+      "table_config": "metadata/table_config.json",
+      "transformation_config": "metadata/transformation_config.json",
+      "table_field": "silver_table",
+      "source_field": "source_tables"
+    },
+    {
+      "id": "supported-silver-transformations",
+      "check": "supported_transformations",
+      "config": "metadata/transformation_config.json",
+      "layer": "silver"
+    },
+    {
+      "id": "supported-gold-transformations",
+      "check": "supported_transformations",
+      "config": "metadata/transformation_config.json",
+      "layer": "gold"
+    }
+  ]
+}

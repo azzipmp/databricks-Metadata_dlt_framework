@@ -1,0 +1,158 @@
+{
+  "tables": [
+    {
+      "source_name": "customers",
+      "source_type": "delta",
+      "source_path": "/mnt/raw/customers",
+      "bronze_table": "bronze.customers",
+      "silver_table": "silver.customers",
+      "gold_tables": ["gold.customer_summary", "gold.customer_metrics"],
+      "primary_key": ["customer_id"],
+      "partition_columns": ["ingestion_date"],
+      "schema": {
+        "customer_id": "string",
+        "first_name": "string",
+        "last_name": "string",
+        "email": "string",
+        "phone": "string",
+        "address": "string",
+        "city": "string",
+        "state": "string",
+        "zip_code": "string",
+        "country": "string",
+        "created_date": "timestamp",
+        "updated_date": "timestamp"
+      },
+      "dq_rules": ["not_null_customer_id", "valid_email_format", "not_null_created_date"],
+      "enabled": true
+    },
+    {
+      "source_name": "orders",
+      "source_type": "delta",
+      "source_path": "/mnt/raw/orders",
+      "bronze_table": "bronze.orders",
+      "silver_table": "silver.orders",
+      "gold_tables": ["gold.daily_sales", "gold.customer_orders"],
+      "primary_key": ["order_id"],
+      "partition_columns": ["order_date"],
+      "schema": {
+        "order_id": "string",
+        "customer_id": "string",
+        "order_date": "timestamp",
+        "order_status": "string",
+        "total_amount": "decimal(10,2)",
+        "payment_method": "string",
+        "shipping_address": "string",
+        "created_date": "timestamp",
+        "updated_date": "timestamp"
+      },
+      "dq_rules": ["not_null_order_id", "not_null_orders_customer_id", "positive_amount"],
+      "enabled": true
+    },
+    {
+      "source_name": "products",
+      "source_type": "delta",
+      "source_path": "/mnt/raw/products",
+      "bronze_table": "bronze.products",
+      "silver_table": "silver.products",
+      "gold_tables": ["gold.product_catalog"],
+      "primary_key": ["product_id"],
+      "partition_columns": [],
+      "schema": {
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "subcategory": "string",
+        "price": "decimal(10,2)",
+        "cost": "decimal(10,2)",
+        "supplier_id": "string",
+        "created_date": "timestamp",
+        "updated_date": "timestamp"
+      },
+      "dq_rules": ["not_null_product_id", "positive_price", "not_null_product_name"],
+      "enabled": true
+    },
+    {
+      "source_name": "transactions",
+      "source_type": "csv",
+      "source_path": "/mnt/raw/transactions/*.csv",
+      "bronze_table": "bronze.transactions",
+      "silver_table": "silver.transactions",
+      "gold_tables": ["gold.transaction_summary"],
+      "primary_key": ["transaction_id"],
+      "partition_columns": ["transaction_date"],
+      "schema": {
+        "transaction_id": "string",
+        "customer_id": "string",
+        "product_id": "string",
+        "transaction_date": "date",
+        "quantity": "int",
+        "unit_price": "decimal(10,2)",
+        "total_amount": "decimal(10,2)",
+        "payment_type": "string",
+        "store_id": "string"
+      },
+      "read_options": {
+        "header": "true",
+        "inferSchema": "false",
+        "delimiter": ",",
+        "nullValue": "NULL",
+        "dateFormat": "yyyy-MM-dd"
+      },
+      "dq_rules": ["not_null_transaction_id", "positive_amount"],
+      "enabled": true
+    },
+    {
+      "source_name": "events",
+      "source_type": "json",
+      "source_path": "/mnt/raw/events/*.json",
+      "bronze_table": "bronze.events",
+      "silver_table": "silver.events",
+      "gold_tables": ["gold.event_metrics"],
+      "primary_key": ["event_id"],
+      "partition_columns": ["event_timestamp"],
+      "schema": {
+        "event_id": "string",
+        "event_type": "string",
+        "event_timestamp": "timestamp",
+        "user_id": "string",
+        "session_id": "string",
+        "page_url": "string",
+        "referrer": "string",
+        "device_type": "string",
+        "browser": "string",
+        "ip_address": "string"
+      },
+      "read_options": {
+        "multiLine": "false",
+        "mode": "PERMISSIVE",
+        "columnNameOfCorruptRecord": "_corrupt_record"
+      },
+      "dq_rules": ["not_null_event_id"],
+      "enabled": true
+    },
+    {
+      "source_name": "inventory",
+      "source_type": "external",
+      "source_path": "external_db.inventory_table",
+      "bronze_table": "bronze.inventory",
+      "silver_table": "silver.inventory",
+      "gold_tables": ["gold.inventory_levels"],
+      "primary_key": ["inventory_id"],
+      "partition_columns": ["snapshot_date"],
+      "schema": {
+        "inventory_id": "string",
+        "product_id": "string",
+        "warehouse_id": "string",
+        "quantity_on_hand": "int",
+        "quantity_reserved": "int",
+        "quantity_available": "int",
+        "snapshot_date": "date",
+        "last_updated": "timestamp"
+      },
+      "read_options": {},
+      "dq_rules": ["not_null_inventory_id", "not_null_product_id"],
+      "enabled": true
+    }
+  ]
+}

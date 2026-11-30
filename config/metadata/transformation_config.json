@@ -1,0 +1,216 @@
+{
+  "transformations": {
+    "silver": [
+      {
+        "name": "customers_silver",
+        "source_table": "bronze.customers",
+        "target_table": "silver.customers",
+        "transformation_type": "cleansing",
+        "transformations": [
+          {
+            "type": "trim",
+            "columns": ["first_name", "last_name", "email", "city", "state"]
+          },
+          {
+            "type": "uppercase",
+            "columns": ["state", "country"]
+          },
+          {
+            "type": "lowercase",
+            "columns": ["email"]
+          },
+          {
+            "type": "remove_duplicates",
+            "partition_by": ["customer_id"],
+            "order_by": ["updated_date desc"]
+          },
+          {
+            "type": "add_audit_columns",
+            "columns": {
+              "processed_timestamp": "current_timestamp()",
+              "data_quality_flag": "case when dq_status = 'passed' then 'valid' else 'invalid' end"
+            }
+          }
+        ],
+        "enabled": true
+      },
+      {
+        "name": "orders_silver",
+        "source_table": "bronze.orders",
+        "target_table": "silver.orders",
+        "transformation_type": "cleansing",
+        "transformations": [
+          {
+            "type": "cast",
+            "columns": {
+              "total_amount": "decimal(10,2)",
+              "order_date": "timestamp"
+            }
+          },
+          {
+            "type": "trim",
+            "columns": ["order_status", "payment_method"]
+          },
+          {
+            "type": "lowercase",
+            "columns": ["order_status"]
+          },
+          {
+            "type": "remove_duplicates",
+            "partition_by": ["order_id"],
+            "order_by": ["updated_date desc"]
+          },
+          {
+            "type": "add_audit_columns",
+            "columns": {
+              "processed_timestamp": "current_timestamp()",
+              "data_quality_flag": "case when dq_status = 'passed' then 'valid' else 'invalid' end"
+            }
+          }
+        ],
+        "enabled": true
+      },
+      {
+        "name": "products_silver",
+        "source_table": "bronze.products",
+        "target_table": "silver.products",
+        "transformation_type": "cleansing",
+        "transformations": [
+          {
+            "type": "trim",
+            "columns": ["product_name", "category", "subcategory"]
+          },
+          {
+            "type": "cast",
+            "columns": {
+              "price": "decimal(10,2)",
+              "cost": "decimal(10,2)"
+            }
+          },
+          {
+            "type": "remove_duplicates",
+            "partition_by": ["product_id"],
+            "order_by": ["updated_date desc"]
+          },
+          {
+            "type": "add_calculated_column",
+            "columns": {
+              "profit_margin": "(price - cost) / price * 100"
+            }
+          },
+          {
+            "type": "add_audit_columns",
+            "columns": {
+              "processed_timestamp": "current_timestamp()",
+              "data_quality_flag": "case when dq_status = 'passed' then 'valid' else 'invalid' end"
+            }
+          }
+        ],
+        "enabled": true
+      }
+    ],
+    "gold": [
+      {
+        "name": "customer_summary",
+        "source_tables": ["silver.customers", "silver.orders"],
+        "target_table": "gold.customer_summary",
+        "transformation_type": "aggregation",
+        "join_conditions": [
+          {
+            "left_table": "silver.customers",
+            "right_table": "silver.orders",
+            "join_type": "left",
+            "join_keys": ["customer_id"]
+          }
+        ],
+        "aggregations": [
+          {
+            "column": "order_id",
+            "function": "count",
+            "alias": "total_orders"
+          },
+          {
+            "column": "total_amount",
+            "function": "sum",
+            "alias": "total_spent"
+          },
+          {
+            "column": "total_amount",
+            "function": "avg",
+            "alias": "avg_order_value"
+          },
+          {
+            "column": "order_date",
+            "function": "max",
+            "alias": "last_order_date"
+          }
+        ],
+        "group_by": ["customer_id", "first_name", "last_name", "email", "city", "state", "country"],
+        "filters": [
+          "data_quality_flag = 'valid'"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "daily_sales",
+        "source_tables": ["silver.orders", "silver.products"],
+        "target_table": "gold.daily_sales",
+        "transformation_type": "aggregation",
+        "transformations": [
+          {
+            "type": "add_date_columns",
+            "source_column": "order_date",
+            "date_parts": ["year", "month", "day", "quarter"]
+          }
+        ],
+        "aggregations": [
+          {
+            "column": "order_id",
+            "function": "count",
+            "alias": "order_count"
+          },
+          {
+            "column": "total_amount",
+            "function": "sum",
+            "alias": "daily_revenue"
+          },
+          {
+            "column": "total_amount",
+            "function": "avg",
+            "alias": "avg_order_value"
+          },
+          {
+            "column": "customer_id",
+            "function": "count_distinct",
+            "alias": "unique_customers"
+          }
+        ],
+        "group_by": ["order_date", "year", "month", "day", "quarter"],
+        "filters": [
+          "data_quality_flag = 'valid'",
+          "order_status in ('delivered', 'shipped')"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "product_catalog",
+        "source_tables": ["silver.products"],
+        "target_table": "gold.product_catalog",
+        "transformation_type": "enrichment",
+        "transformations": [
+          {
+            "type": "add_calculated_column",
+            "columns": {
+              "markup_percentage": "(price - cost) / cost * 100",
+              "price_category": "case when price < 50 then 'low' when price < 200 then 'medium' else 'high' end"
+            }
+          }
+        ],
+        "filters": [
+          "data_quality_flag = 'valid'"
+        ],
+        "enabled": true
+      }
+    ]
+  }
+}

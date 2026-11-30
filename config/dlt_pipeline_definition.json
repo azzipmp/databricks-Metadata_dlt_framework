@@ -1,0 +1,72 @@
+{
+  "name": "metadata_driven_etl_dlt",
+  "storage": "/mnt/datalake/dlt/metadata_etl",
+  "target": "dlt_metadata_etl",
+  "catalog": "main",
+  "continuous": false,
+  "development": true,
+  "photon": true,
+  "edition": "advanced",
+  "channel": "current",
+  "configuration": {
+    "pipelines.applyChangesPreviewEnabled": "true",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.databricks.delta.optimizeWrite.enabled": "true",
+    "spark.databricks.delta.autoCompact.enabled": "true"
+  },
+  "clusters": [
+    {
+      "label": "default",
+      "num_workers": 2,
+      "autoscale": {
+        "min_workers": 1,
+        "max_workers": 4,
+        "mode": "ENHANCED"
+      },
+      "node_type_id": "i3.xlarge",
+      "driver_node_type_id": "i3.xlarge",
+      "spark_conf": {
+        "spark.sql.adaptive.enabled": "true",
+        "spark.sql.adaptive.coalescePartitions.enabled": "true",
+        "spark.databricks.delta.optimizeWrite.enabled": "true"
+      },
+      "aws_attributes": {
+        "availability": "SPOT_WITH_FALLBACK",
+        "zone_id": "auto",
+        "spot_bid_price_percent": 100,
+        "ebs_volume_count": 1,
+        "ebs_volume_size": 100,
+        "ebs_volume_type": "GENERAL_PURPOSE_SSD"
+      },
+      "custom_tags": {
+        "Project": "metadata_etl",
+        "Environment": "dev"
+      }
+    }
+  ],
+  "libraries": [
+    {
+      "notebook": {
+        "path": "/Workspace/databricks-etl-framework/notebooks/01_dlt_pipeline.py"
+      }
+    }
+  ],
+  "filters": {
+    "include": [
+      "com.databricks.include"
+    ],
+    "exclude": []
+  },
+  "notifications": [
+    {
+      "email_recipients": [
+        "data-team@example.com"
+      ],
+      "alerts": [
+        "on-update-success",
+        "on-update-failure",
+        "on-flow-failure"
+      ]
+    }
+  ]
+}

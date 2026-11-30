@@ -1,0 +1,90 @@
+{
+  "pipeline": {
+    "name": "metadata_driven_etl_dlt",
+    "version": "2.0.0",
+    "description": "Metadata-driven ETL framework for Databricks using Delta Live Tables",
+    "environment": "dev",
+    "execution_mode": "triggered",
+    "parallelism": 4,
+    "retry_config": {
+      "max_retries": 3,
+      "retry_delay_seconds": 60,
+      "exponential_backoff": true
+    },
+    "notification": {
+      "enabled": true,
+      "on_success": true,
+      "on_failure": true,
+      "email": ["data-team@example.com"],
+      "slack_webhook": null
+    }
+  },
+  "dlt": {
+    "target": "dlt_metadata_etl",
+    "catalog": "main",
+    "edition": "advanced",
+    "channel": "current",
+    "continuous": false,
+    "development": true,
+    "photon": true,
+    "serverless": false,
+    "enable_streaming_tables": true
+  },
+  "storage": {
+    "bronze_path": "/mnt/datalake/bronze",
+    "silver_path": "/mnt/datalake/silver",
+    "gold_path": "/mnt/datalake/gold",
+    "checkpoint_path": "/mnt/datalake/checkpoints",
+    "dq_quarantine_path": "/mnt/datalake/quarantine",
+    "audit_log_path": "/mnt/datalake/audit_logs"
+  },
+  "database": {
+    "bronze_db": "bronze",
+    "silver_db": "silver",
+    "gold_db": "gold",
+    "audit_db": "audit"
+  },
+  "spark_config": {
+    "spark.sql.adaptive.enabled": "true",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.databricks.delta.optimizeWrite.enabled": "true",
+    "spark.databricks.delta.autoCompact.enabled": "true",
+    "spark.sql.sources.partitionOverwriteMode": "dynamic"
+  },
+  "data_quality": {
+    "enabled": true,
+    "fail_on_critical": true,
+    "quarantine_enabled": true,
+    "log_violations": true,
+    "dq_metrics_table": "audit.dq_metrics"
+  },
+  "layers": {
+    "bronze": {
+      "enabled": true,
+      "format": "delta",
+      "mode": "append",
+      "merge_schema": true,
+      "add_metadata_columns": true,
+      "metadata_columns": {
+        "ingestion_timestamp": "current_timestamp()",
+        "source_file": "_metadata.file_path",
+        "ingestion_date": "current_date()"
+      }
+    },
+    "silver": {
+      "enabled": true,
+      "format": "delta",
+      "mode": "merge",
+      "apply_scd_type2": false,
+      "enable_dq": true
+    },
+    "gold": {
+      "enabled": true,
+      "format": "delta",
+      "mode": "overwrite",
+      "optimize_tables": true,
+      "z_order_columns": []
+    }
+  }
+}

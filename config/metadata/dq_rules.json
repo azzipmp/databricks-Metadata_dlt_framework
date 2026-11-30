@@ -1,0 +1,149 @@
+{
+  "dq_rules": [
+    {
+      "rule_id": "not_null_customer_id",
+      "rule_name": "Customer ID Not Null Check",
+      "rule_type": "not_null",
+      "column": "customer_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Customer ID must not be null"
+    },
+    {
+      "rule_id": "not_null_order_id",
+      "rule_name": "Order ID Not Null Check",
+      "rule_type": "not_null",
+      "column": "order_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Order ID must not be null"
+    },
+    {
+      "rule_id": "not_null_product_id",
+      "rule_name": "Product ID Not Null Check",
+      "rule_type": "not_null",
+      "column": "product_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Product ID must not be null"
+    },
+    {
+      "rule_id": "valid_email_format",
+      "rule_name": "Valid Email Format",
+      "rule_type": "regex",
+      "column": "email",
+      "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+      "severity": "high",
+      "action": "quarantine",
+      "description": "Email must be in valid format"
+    },
+    {
+      "rule_id": "positive_amount",
+      "rule_name": "Positive Amount Check",
+      "rule_type": "range",
+      "column": "total_amount",
+      "min_value": 0,
+      "max_value": null,
+      "severity": "high",
+      "action": "quarantine",
+      "description": "Total amount must be positive"
+    },
+    {
+      "rule_id": "positive_price",
+      "rule_name": "Positive Price Check",
+      "rule_type": "range",
+      "column": "price",
+      "min_value": 0,
+      "max_value": null,
+      "severity": "high",
+      "action": "quarantine",
+      "description": "Price must be positive"
+    },
+    {
+      "rule_id": "not_null_created_date",
+      "rule_name": "Created Date Not Null",
+      "rule_type": "not_null",
+      "column": "created_date",
+      "severity": "medium",
+      "action": "warn",
+      "description": "Created date should not be null"
+    },
+    {
+      "rule_id": "not_null_product_name",
+      "rule_name": "Product Name Not Null",
+      "rule_type": "not_null",
+      "column": "product_name",
+      "severity": "high",
+      "action": "quarantine",
+      "description": "Product name must not be null"
+    },
+    {
+      "rule_id": "not_null_orders_customer_id",
+      "rule_name": "Customer ID Not Null in Orders",
+      "rule_type": "not_null",
+      "column": "customer_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Customer ID in orders must not be null"
+    },
+    {
+      "rule_id": "not_null_transaction_id",
+      "rule_name": "Transaction ID Not Null",
+      "rule_type": "not_null",
+      "column": "transaction_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Transaction ID must not be null"
+    },
+    {
+      "rule_id": "not_null_event_id",
+      "rule_name": "Event ID Not Null",
+      "rule_type": "not_null",
+      "column": "event_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Event ID must not be null"
+    },
+    {
+      "rule_id": "not_null_inventory_id",
+      "rule_name": "Inventory ID Not Null",
+      "rule_type": "not_null",
+      "column": "inventory_id",
+      "severity": "critical",
+      "action": "fail",
+      "description": "Inventory ID must not be null"
+    },
+    {
+      "rule_id": "valid_status",
+      "rule_name": "Valid Order Status",
+      "rule_type": "allowed_values",
+      "column": "order_status",
+      "allowed_values": ["pending", "processing", "shipped", "delivered", "cancelled", "returned"],
+      "severity": "medium",
+      "action": "warn",
+      "description": "Order status must be from allowed values"
+    }
+  ],
+  "severity_levels": {
+    "critical": {
+      "priority": 1,
+      "default_action": "fail",
+      "description": "Data quality issue that must stop processing"
+    },
+    "high": {
+      "priority": 2,
+      "default_action": "quarantine",
+      "description": "Serious data quality issue requiring quarantine"
+    },
+    "medium": {
+      "priority": 3,
+      "default_action": "warn",
+      "description": "Data quality warning that should be logged"
+    },
+    "low": {
+      "priority": 4,
+      "default_action": "log",
+      "description": "Minor data quality issue to be logged"
+    }
+  }
+}
